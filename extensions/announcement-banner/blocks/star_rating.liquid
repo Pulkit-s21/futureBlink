@@ -1,0 +1,28 @@
+{% assign announcement = shop.metafields.my_app.announcement %}
+
+{% if announcement %}
+<div
+  style="
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background: #111;
+    color: white;
+    padding: 14px;
+    text-align: center;
+    font-weight: bold;
+    z-index: 9999;
+  "
+>
+  {{ announcement.value }}
+</div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Announcement Banner",
+  "target": "body",
+  "settings": []
+}
+{% endschema %}
