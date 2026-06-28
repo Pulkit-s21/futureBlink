@@ -1,120 +1,211 @@
-FutureBlink Shopify Announcement App
-Overview
+# FutureBlink Shopify Announcement App
 
-This project is a Shopify embedded application built as part of a Shopify developer assignment using the MERN stack (MongoDB, Express.js, React, and Node.js).
+## Overview
 
-The objective was to build a complete end-to-end system where data flows from:
+This project is a **Shopify Embedded Application** built as part of the FutureBlink Shopify Developer Assignment using the **MERN stack (MongoDB, Express.js, React, and Node.js)** together with the **Shopify App Framework**.
 
-Shopify Admin → MongoDB → Shopify Admin API → Storefront
+The objective was to build a complete end-to-end system where announcement data flows through the following pipeline:
 
-The application allows a merchant to update an announcement from the Shopify Admin dashboard. Every announcement is stored in MongoDB for audit purposes, synchronized to Shopify as a Shop Metafield using the Shopify Admin GraphQL API, and then displayed on every storefront page using a Theme App Extension (App Embed).
-
-Problem Statement
-
-Merchants often need to display announcements such as:
-
-Summer Sale 50% OFF
-Free Shipping on Orders Above ₹999
-Store Closed on Sunday
-
-Instead of modifying the Shopify theme every time, this application provides a simple admin dashboard where the merchant can update the announcement in one place, and the storefront updates automatically.
-
-Tech Stack
-Frontend
-React
-Shopify Polaris Web Components
-Backend
-Node.js
-Express (Shopify App Backend)
-Database
-MongoDB Atlas
-Shopify
+```
+Shopify Admin
+      │
+      ▼
+React Dashboard
+      │
+      ▼
+Node.js Backend
+      │
+      ├────────► MongoDB Atlas (Audit History)
+      │
+      ▼
 Shopify Admin GraphQL API
-Shop Metafields
+      │
+      ▼
+Shop Metafield
+      │
+      ▼
 Theme App Extension (App Embed)
-Liquid
-How the Application Works
-Step 1 — Merchant opens the Shopify App
+      │
+      ▼
+Live Storefront
+```
 
-The application is embedded inside the Shopify Admin.
+The application enables merchants to manage a storefront announcement directly from the Shopify Admin panel.
 
-The merchant is presented with a simple dashboard containing:
+Whenever an announcement is updated:
 
-Announcement text input
-Save button
+* it is stored permanently in MongoDB,
+* synchronized to Shopify using the Admin GraphQL API,
+* and automatically displayed on the storefront using a Theme App Extension.
+
+---
+
+# Problem Statement
+
+Merchants frequently need to display temporary announcements such as:
+
+* Summer Sale – 50% OFF
+* Free Shipping Above ₹999
+* Store Closed on Sunday
+* New Collection Available
+
+Normally this requires editing theme code.
+
+This application removes that requirement by allowing announcements to be updated from a simple Shopify Admin dashboard.
+
+---
+
+# Features
+
+* Embedded Shopify Admin Application
+* React-based Announcement Dashboard
+* Save announcements to MongoDB Atlas
+* Complete audit history with timestamps
+* Shopify Admin GraphQL API integration
+* Shop Metafields synchronization
+* Theme App Extension (App Embed)
+* Dynamic storefront banner
+* No ScriptTags (uses Shopify recommended approach)
+* Fully deployed and working on Render
+
+---
+
+# Tech Stack
+
+## Frontend
+
+* React
+* Shopify Polaris Web Components
+* React Router
+
+## Backend
+
+* Node.js
+* Express (Shopify App Backend)
+
+## Database
+
+* MongoDB Atlas
+* Mongoose
+
+## Shopify
+
+* Shopify App Bridge
+* Shopify Admin GraphQL API
+* Shop Metafields
+* Theme App Extension
+* Liquid
+
+## Deployment
+
+* Render
+
+---
+
+# How the Application Works
+
+## Step 1 – Merchant Opens the Embedded App
+
+The application appears inside the Shopify Admin.
+
+The merchant sees:
+
+* Announcement text input
+* Save button
 
 Example:
 
+```
 Summer Sale 50% OFF
-Step 2 — Save to MongoDB
+```
 
-When the merchant clicks Save, the request reaches the backend.
+---
+
+## Step 2 – Save to MongoDB
+
+When Save is clicked:
 
 The backend first stores the announcement inside MongoDB.
 
 Example document:
 
+```json
 {
-    "text": "Summer Sale 50% OFF",
-    "createdAt": "2026-06-28T09:45:00Z"
+  "text": "Summer Sale 50% OFF",
+  "createdAt": "2026-06-28T09:45:00Z"
 }
+```
 
-Instead of updating the previous record, a new document is created every time.
+A new document is created for every announcement instead of overwriting the previous one.
 
-This creates an audit history, allowing every previous announcement to be retained.
+This maintains a complete audit history.
 
-Step 3 — Sync with Shopify
+---
 
-After successfully saving the announcement in MongoDB, the backend immediately calls the Shopify Admin GraphQL API.
+## Step 3 – Synchronize with Shopify
 
-Using the metafieldsSet mutation, the latest announcement is stored as a Shop Metafield.
+After MongoDB storage succeeds, the backend immediately updates Shopify using the Admin GraphQL API.
 
-Namespace:
+The application executes the `metafieldsSet` mutation to update a Shop Metafield.
 
+Namespace
+
+```
 my_app
+```
 
-Key:
+Key
 
+```
 announcement
+```
 
-So Shopify stores something similar to:
+Result
 
+```
 my_app.announcement
 =
 Summer Sale 50% OFF
+```
 
-This metafield acts as the bridge between the backend and the storefront.
+This metafield becomes the bridge between the backend and the storefront.
 
-Step 4 — Display on Storefront
+---
 
-The project also includes a Theme App Extension.
+## Step 4 – Display on the Storefront
 
-The extension is configured as an App Embed Block, allowing it to be enabled once and displayed across the storefront.
+The project includes a Theme App Extension configured as an **App Embed Block**.
 
-Inside the Liquid file, the announcement is retrieved using:
+The Liquid code retrieves the latest announcement directly from the Shop Metafield.
 
+```liquid
 {{ shop.metafields.my_app.announcement }}
+```
 
-Whenever the merchant updates the announcement, the storefront automatically reflects the latest value stored in the Shop Metafield.
+Once enabled inside the theme editor, the announcement automatically appears across the storefront.
 
-No theme code needs to be modified.
+No theme files need to be modified.
 
-Application Flow
+---
+
+# Application Flow
+
+```
 Merchant
     │
     ▼
-Shopify Admin Dashboard
+Shopify Admin
     │
     ▼
-React Form
+React Dashboard
     │
     ▼
 Node.js Backend
     │
-    ├────────────► MongoDB
-    │               │
-    │               ▼
-    │        Audit History
+    ├────────────► MongoDB Atlas
+    │                 │
+    │                 ▼
+    │          Audit History
     │
     ▼
 Shopify Admin GraphQL API
@@ -129,100 +220,139 @@ Theme App Extension
     │
     ▼
 Storefront Banner
-Features
-Embedded Shopify Admin application
-React-based announcement dashboard
-Save announcements to MongoDB
-Timestamp-based audit history
-Sync latest announcement to Shopify
-Uses Shopify Admin GraphQL API
-Uses Shop Metafields
-Theme App Extension (App Embed)
-Dynamic storefront banner
-No ScriptTags used
-Why MongoDB?
+```
 
-MongoDB is used to maintain an audit history.
+---
 
-Even though Shopify only stores the latest announcement in the metafield, MongoDB keeps every announcement that has ever been created.
+# Why MongoDB?
 
-This makes it possible to:
+MongoDB stores every announcement that has ever been created.
 
-Track previous announcements
-Restore older announcements if needed
-Maintain historical records
-Why Shop Metafields?
+Although Shopify only requires the latest announcement inside the metafield, MongoDB provides:
 
-Instead of reading data directly from MongoDB on the storefront, Shopify Metafields are used because:
+* Complete audit history
+* Historical tracking
+* Future rollback capability
+* Persistent storage independent of Shopify
 
-They are the recommended Shopify approach.
-They are available directly inside Liquid.
-No additional API calls are required from the storefront.
-The Theme App Extension remains lightweight and fast.
-Project Structure
+---
+
+# Why Shop Metafields?
+
+Instead of fetching announcements directly from MongoDB on every page load, Shopify Metafields were used because they:
+
+* Follow Shopify best practices
+* Are available directly in Liquid
+* Require no additional API requests
+* Improve storefront performance
+* Integrate naturally with Theme App Extensions
+
+---
+
+# Project Structure
+
+```
 app/
 │
 ├── components/
-│      AnnouncementForm.tsx
+│   └── AnnouncementForm.tsx
 │
 ├── routes/
-│      app._index.tsx
+│   └── app._index.tsx
 │
 ├── lib/
-│      mongodb.server.ts
+│   └── mongodb.server.ts
 │
-└── models/
-       Announcement.ts
+├── models/
+│   └── Announcement.ts
+│
+└── shopify.server.ts
 
 extensions/
 └── announcement-banner/
-       blocks/
-       assets/
-       snippets/
-Running the Project
+    ├── blocks/
+    ├── assets/
+    ├── locales/
+    └── snippets/
+```
 
-Install dependencies
+---
 
+# Running the Project
+
+## 1. Clone the repository
+
+```bash
+git clone <repository-url>
+cd future-blink
+```
+
+## 2. Install dependencies
+
+```bash
 npm install
+```
 
-Create a .env file
+## 3. Configure Environment Variables
 
-MONGODB_URI=<your_mongodb_connection_string>
+Create a `.env` file containing:
 
-Run the application
+```env
+SHOPIFY_API_KEY=API_KEY
+SHOPIFY_API_SECRET=API_SECRET
+SHOPIFY_APP_URL=APP_URL
+SCOPES=write_products,write_metaobjects,write_metaobject_definitions
+MONGODB_URI=MONGODB_CONNECTION_STRING
+```
 
+> **Note:** Sensitive credentials are intentionally not committed to this repository.
+
+## 4. Start the application
+
+```bash
 shopify app dev
+```
 
-The Shopify CLI starts the application, connects it to the development store, and opens the embedded app preview.
+The Shopify CLI will:
 
-Assignment Requirements Covered
+* Start the development server
+* Create a secure development tunnel
+* Install the app into the development store
+* Launch the embedded application
 
-✅ Shopify Partner Account
+---
 
-✅ Development Store
+# Deployment
 
-✅ Embedded Shopify Admin App
+The application has been deployed on **Render**.
 
-✅ React Dashboard
+As this is a Shopify Embedded App, it requires authentication through a Shopify store before it can be accessed.
 
-✅ MongoDB Storage
+---
 
-✅ Audit History
+# Assignment Requirements Covered
 
-✅ Shopify Admin GraphQL API
+* ✅ Shopify Partner Account
+* ✅ Development Store
+* ✅ Embedded Shopify App
+* ✅ React Admin Dashboard
+* ✅ Node.js Backend
+* ✅ MongoDB Atlas Integration
+* ✅ Audit History
+* ✅ Shopify Admin GraphQL API
+* ✅ Shop Metafields
+* ✅ Theme App Extension
+* ✅ App Embed Block
+* ✅ Liquid Rendering
+* ✅ MERN Stack
+* ✅ Public GitHub Repository
+* ✅ Render Deployment
+* ✅ Video Demonstration
 
-✅ Shop Metafields
+---
 
-✅ Theme App Extension
+# Author
 
-✅ App Embed Block
+**Pulkit Saxena**
 
-✅ Liquid Metafield Rendering
-
-✅ MERN Stack
-
-✅ Public GitHub Repository
-
-Author
-
-Pulkit Saxena
+Thank you for reviewing my submission. I appreciate your time and look forward to your feedback.
